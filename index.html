@@ -582,15 +582,19 @@ function autoFin(){clearInterval(G.af);const g=G;g.af=setInterval(()=>{if(G!==g|
  if(!mv&&g.waste.length){const d=best({p:'w'});if(d&&d.p=='f'){solDo({p:'w'},d);mv=1}}
  if(!mv)clearInterval(g.af);render()},110)}
 function rSol(){const L=t(),cs=getComputedStyle(stage),W=stage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
- const gap=W<520?4:12,pad=W<520?8:16,cw=Math.min(128,Math.floor((W-pad*2-(G.nt-1)*gap)/G.nt)),ch=Math.round(cw*1.42),px=Math.max(pad,Math.floor((W-G.nt*cw-(G.nt-1)*gap)/2)),X=i=>px+i*(cw+gap),y0=pad+ch+gap+12;
- const avail=Math.max(ch*3.6,innerHeight*.6),RK=L.rk;
+ const gap=W<520?4:12,pad=W<520?8:16,availH=Math.max(280,innerHeight-(G.solTop||200)-14),RK=L.rk;
+ const fit=cw=>{const ch=Math.round(cw*1.42),y0=pad+ch+gap+12,cm=availH-y0-pad,lay=G.tab.map(tb=>{const dn=tb.filter(c=>!c.up).length,up=tb.length-dn,u1=Math.max(0,up-1);let dO=Math.round(ch*.11),uO=Math.round(ch*.27);const need=()=>dn*dO+u1*uO+ch;
+   if(need()>cm&&dn)dO=Math.max(Math.round(ch*.045),Math.floor((cm-ch-u1*uO)/dn));
+   if(need()>cm&&u1)uO=Math.max(Math.round(ch*.2),Math.floor((cm-ch-dn*dO)/u1));
+   return{dO,uO,h:need()}});return{ch,y0,lay,ok:lay.every(l=>l.h<=cm)}};
+ let cw=Math.min(128,Math.floor((W-pad*2-(G.nt-1)*gap)/G.nt)),F=fit(cw);while(!F.ok&&cw>38){cw-=3;F=fit(cw)}
+ const ch=F.ch,y0=F.y0,px=Math.max(pad,Math.floor((W-G.nt*cw-(G.nt-1)*gap)/2)),X=i=>px+i*(cw+gap);
  const cd=(c,x,y,src,k)=>c.up?`<div class="cd${red(c)?' rd':''}" style="left:${x}px;top:${y}px"${src?` data-src="${src}"`:''}${k!=null?` data-k="${k}"`:''} aria-label="${RK[c.r]}${SU[c.s]}"><b>${RK[c.r]}</b><i>${SU[c.s]}${VS}</i><em>${SU[c.s]}${VS}</em></div>`:`<div class="cd bk" style="left:${x}px;top:${y}px"></div>`;
  let h=`<div class="slot" id="stock" style="left:${X(0)}px;top:${pad}px" role="button" aria-label="stock">${G.stock.length?`<div class="cd bk" style="left:-1px;top:-1px"></div><span class="cnt">${G.stock.length}</span>`:G.maxP&&G.pass>=G.maxP?'✕':'↻'}</div><div class="slot" style="left:${X(1)}px;top:${pad}px"></div>`;
  const wv=G.waste.slice(G.d3?-3:-2);wv.forEach((c,k)=>{h+=cd(c,X(1)+(G.d3?k*Math.round(cw*(G.dk==2?.1:.24)):0),pad,k==wv.length-1?'w':'')});
  for(let i=0;i<G.nf;i++){const f=G.found[i];h+=`<div class="slot" data-drop="f,${i}" style="left:${X(G.nt-G.nf+i)}px;top:${pad}px">A${f.length>1?cd(f[f.length-2],-1.5,-1.5):''}${f.length?cd(f[f.length-1],-1.5,-1.5,'f,'+i):''}</div>`}
  let maxH=ch;
- for(let i=0;i<G.nt;i++){const tb=G.tab[i],dn=tb.filter(c=>!c.up).length,up=tb.length-dn,dO=Math.round(ch*.11);let uO=Math.round(ch*.27);
-  if(up>1&&dn*dO+(up-1)*uO+ch>avail)uO=Math.max(Math.round(ch*.15),Math.floor((avail-ch-dn*dO)/(up-1)));
+ for(let i=0;i<G.nt;i++){const tb=G.tab[i],dn=tb.filter(c=>!c.up).length,up=tb.length-dn,{dO,uO}=F.lay[i];
   let y=0,s='';tb.forEach((c,k)=>{s+=cd(c,0,y,c.up?`t,${i},${k}`:'',k);y+=c.up?uO:dO});maxH=Math.max(maxH,y-(tb.length?(tb[tb.length-1].up?uO:dO):0)+ch);
   h+=`<div class="col" data-drop="t,${i}" style="left:${X(i)}px;top:${y0}px;height:${Math.max(ch,y+ch)}px"><div class="slot">K</div>${s}</div>`}
  const canFin=!G.won&&!G.stock.length&&G.tab.every(tb=>tb.every(c=>c.up))&&(G.waste.length<=1);
@@ -598,6 +602,7 @@ function rSol(){const L=t(),cs=getComputedStyle(stage),W=stage.clientWidth-parse
  stage.innerHTML=meta(stt,G.won,`<span>${L.time} <b id="tm">${fmt(el)}</b></span><span>${L.movesN} <b>${G.moves}</b></span>${G.maxP?`<span>${L.pass} <b>${G.pass}/${G.maxP}</b></span>`:''}`)+
  `<div class="acts row3">${AB('un','undo',L.undo,'',!(G.hist.length&&!G.won))}${AB('nd','deal',L.deal)}${canFin?AB('af','fin',L.fin,'pri'):''}</div>
  <div class="solw"><div id="sol" style="--cw:${cw}px;--ch:${ch}px;height:${y0+maxH+pad}px">${h}</div>${G.won?`<div class="won"><div><b>${L.solWin}</b><span>${L.time} ${fmt(el)} · ${L.movesN} ${G.moves}</span><button type="button" id="ag">${L.deal}</button></div></div>`:''}</div>`;
+ {const tp=Math.round($('#sol').getBoundingClientRect().top+scrollY);if(Math.abs(tp-(G.solTop||200))>6){G.solTop=tp;return rSol()}}
  $('#stock').onclick=drawStock;$('#un').onclick=undo;$('#nd').onclick=()=>{clearInterval(G.af);solNew();render()};if($('#af'))$('#af').onclick=autoFin;if($('#ag'))$('#ag').onclick=()=>{solNew();render()};
  $('#sol').onpointerdown=solDown}
 function solDown(e){const el=e.target.closest('[data-src]');if(!el||G.won||e.button>0)return;e.preventDefault();const s=ps(el.dataset.src);
@@ -683,6 +688,7 @@ document.addEventListener('keydown',e=>{if(!G||e.target.tagName=='INPUT')return;
  if(G.g!='sudoku'||G.won)return;const k=e.key;
  if(k>='1'&&k<='9')sdIn(+k);else if(k=='Backspace'||k=='Delete'||k=='0')sdIn(0);else if(k=='n'||k=='N'){G.nm=!G.nm;render()}
  else if(k.startsWith('Arrow')){e.preventDefault();let i=G.sel<0?40:G.sel;const r=i/9|0,c=i%9;i=k=='ArrowUp'?((r+8)%9)*9+c:k=='ArrowDown'?((r+1)%9)*9+c:k=='ArrowLeft'?r*9+(c+8)%9:r*9+(c+1)%9;G.sel=i;render()}});
+addEventListener('resize',()=>{clearTimeout(rSol.t);rSol.t=setTimeout(()=>{if(G&&G.g=='sol')render()},120)});
 let lastW=0;new ResizeObserver(()=>{const w=stage.clientWidth;if(w!=lastW){lastW=w;if(G&&G.g=='sol')render()}}).observe(stage);
 window.PC={pseudo,apply,legal,attacked,solveG,sdGen};
 applyLang();
