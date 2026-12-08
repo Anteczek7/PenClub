@@ -331,6 +331,27 @@ body.play .sd,.sd{border:1px solid rgba(201,163,90,.6);border-radius:0;box-shado
 .nk{border-radius:2px;border-color:var(--line);color:var(--ink)}.nk small{color:var(--mute)}
 .tools .on{background:var(--gold);color:#160a06;border-color:var(--gold)}
 .xs i{color:#e0452f}
+
+/* boards: cream and velvet green */
+.sq.lt{background:#e8d7b5}.sq.dk{background:#56735a}
+.ck .sq.lt{background:#dcc59c}.ck .sq.dk{background:#2f4536}
+.sq.chk{background:radial-gradient(circle,#e0452f 0,#a02a1c 45%,transparent 75%),#56735a}
+.sq.lt .co{color:#56735a}.sq.dk .co{color:#e8d7b5}
+.sq.last{box-shadow:inset 0 0 0 100cqw rgba(232,190,90,.34)}.sq.sel{box-shadow:inset 0 0 0 100cqw rgba(201,163,90,.55)}
+.board{border:1px solid #c9a35a;box-shadow:0 0 0 6px #1a0d08,0 0 0 7px rgba(201,163,90,.45)}
+/* action buttons */
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.acts.row3{grid-template-columns:repeat(auto-fill,minmax(170px,max-content))}
+.act{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;text-align:left;border:1px solid rgba(201,163,90,.26);border-radius:3px;background:linear-gradient(180deg,rgba(201,163,90,.07),rgba(201,163,90,.015));color:var(--ink);font:600 16px "Playfair Display",serif;transition:background .2s,border-color .2s,transform .1s}
+.act svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--gold);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.act:hover{background:linear-gradient(180deg,rgba(201,163,90,.16),rgba(201,163,90,.05));border-color:rgba(201,163,90,.7);color:#f6e6c6}
+.act:active{transform:translateY(1px)}
+.act:disabled{opacity:.35}.act:disabled:hover{background:linear-gradient(180deg,rgba(201,163,90,.07),rgba(201,163,90,.015));border-color:rgba(201,163,90,.26)}
+.act.dng:hover{border-color:#c2412b;background:linear-gradient(180deg,rgba(194,65,43,.2),rgba(194,65,43,.05))}.act.dng:hover svg{stroke:#e06a50}
+.act.pri,.act.on{background:var(--gold);border-color:var(--gold);color:#160a06}.act.pri svg,.act.on svg{stroke:#160a06}
+.act.wide{grid-column:1/-1}
+.gw .side .acts{grid-template-columns:1fr}@media(max-width:900px){.gw .side .acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.sdw .acts{grid-template-columns:repeat(4,minmax(0,1fr))}.sdw .act{flex-direction:column;gap:4px;padding:8px 4px;font-size:14px;text-align:center}}
 </style>
 
 <script>
@@ -458,9 +479,14 @@ function chMove(m){const s=G.s;G.hist.push(JSON.stringify({s,log:G.log,cap:G.cap
  if(!G.legal.length)G.over=chk?{w:mv[0],why:'mate'}:{why:'stale'};else if(ns.half>=100)G.over={why:'fifty'};else if(G.pos[k]>=3)G.over={why:'rep'};else if(insuff(ns.b))G.over={why:'mat'};
  if(G.over){done();flash(G.over.why=='mate'?L0().mate+'!':L0().drawB)}else if(chk)flash(L0().checkF)}
 const L0=()=>t();
+const shake=()=>{stage.classList.remove('shk');void stage.offsetWidth;stage.classList.add('shk')};
+const IC={undo:'<path d="M9 6L4 11l5 5"/><path d="M4 11h11a5 5 0 0 1 0 10h-3"/>',flip:'<path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/>',draw:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17"/>',resign:'<path d="M6 21V4"/><path d="M6 4h11l-2.5 4L17 12H6"/>',newg:'<path d="M12 5v14M5 12h14"/>',erase:'<path d="M8 18l-4-4L14 4l6 6-8 8z"/><path d="M4 21h16"/>',notes:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/>',hint:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',deal:'<path d="M4 7h3l10 10h3M4 17h3l3-3M14 10l3-3h3M18 5l2 2-2 2M18 15l2 2-2 2"/>',fin:'<path d="M5 12l5 5L20 7"/>'};
+const AB=(id,ic,label,cls='',dis=false,extra='')=>`<button type="button" class="act ${cls}" id="${id}"${dis?' disabled':''}${extra}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[ic]}</svg><span>${label}</span></button>`;
 function chClick(i){if(G.over||G.promo)return;const s=G.s;
  if(G.sel>=0){const ms=G.legal.filter(m=>m.from==G.sel&&m.to==i);if(ms.length){if(ms.length>1)G.promo={from:G.sel,to:i};else chMove(ms[0]);return render()}}
- G.sel=(s.b[i]&&s.b[i][0]==s.turn&&i!=G.sel)?i:-1;render()}
+ if(i==G.sel){G.sel=-1;return render()}const own=s.b[i]&&s.b[i][0]==s.turn;
+ if(own&&G.legal.some(m=>m.from==i)){G.sel=i;return render()}
+ const bad=own||G.sel>=0||!!s.b[i];G.sel=-1;render();if(bad)shake()}
 function rChess(){const L=t(),s=G.s,bb=G.auto?s.turn=='b':G.flip;
  const tg=G.sel>=0?G.legal.filter(m=>m.from==G.sel):[],ts=new Set(tg.map(m=>m.to));
  const ck=(!G.over||G.over.why=='mate')&&inCheck(s)?s.b.indexOf(s.turn+'K'):-1;let h='';
@@ -474,8 +500,7 @@ function rChess(){const L=t(),s=G.s,bb=G.auto?s.turn=='b':G.flip;
  const stt=chStatus();setTag(L.games.chess[0],stt);
  stage.innerHTML=meta(stt,!!G.over,'')+`<div class="gw"><div class="bcol">${pl(bb?'w':'b')}<div class="bwrap"><div class="frame"><div class="board" id="bd">${h}</div></div>${G.promo?`<div class="promo"><div><b>${L.promo}</b><div class="row">${'QRBN'.split('').map(q=>`<button type="button" data-q="${q}" aria-label="${q}">${PS(q,s.turn,'pm')}</button>`).join('')}</div><button type="button" class="ghost" id="pc">${L.cancel}</button></div></div>`:''}</div>${pl(bb?'b':'w')}</div>
  <aside class="side"><div><p class="lbl">${L.moves}</p><div class="ml" id="ml">${ml||`<span style="grid-column:1/-1">${L.noMoves}</span>`}</div></div>
- <div class="row"><button type="button" class="ghost" id="un"${G.hist.length?'':' disabled'}>${L.undo}</button><button type="button" class="ghost" id="fp">${L.flip}</button></div>
- <div class="row">${G.over?`<button type="button" id="ng">${L.newg}</button>`:`<button type="button" class="ghost" id="dr">${L.drawB}</button><button type="button" class="ghost" id="rs">${L.resign}</button>`}</div></aside></div>`;
+ <div class="acts">${AB('un','undo',L.undo,'',!G.hist.length)}${AB('fp','flip',L.flip)}${G.over?AB('ng','newg',L.newg,'pri wide'):AB('dr','draw',L.drawB)+AB('rs','resign',L.resign,'dng')}</div></aside></div>`;
  const ml2=$('#ml');ml2.scrollTop=ml2.scrollHeight;
  $('#bd').onclick=e=>{const b=e.target.closest('.sq');if(b)chClick(+b.dataset.i)};
  stage.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const p=G.promo;G.promo=null;chMove(G.legal.find(m=>m.from==p.from&&m.to==p.to&&m.promo==b.dataset.q));render()});
@@ -506,7 +531,9 @@ function ckDo(m){if(G.chain<0)G.hist.push(JSON.stringify({b:G.b,turn:G.turn,last
  if(!ckMoves().length){G.over={w:p.c};done();flash(t().bravo)}else if(G.quiet>=30){G.over={why:'agreed'};done()}}
 function ckClick(i){if(G.over)return;const ms=ckMoves();
  if(G.sel>=0){const m=ms.find(m=>m.from==G.sel&&m.to==i);if(m){ckDo(m);return render()}}
- if(G.chain>=0)return;G.sel=(G.b[i]&&G.b[i].c==G.turn&&ms.some(m=>m.from==i)&&i!=G.sel)?i:-1;render()}
+ if(G.chain>=0)return shake();if(i==G.sel){G.sel=-1;return render()}const own=G.b[i]&&G.b[i].c==G.turn;
+ if(own&&ms.some(m=>m.from==i)){G.sel=i;return render()}
+ const bad=own||G.sel>=0||!!G.b[i];G.sel=-1;render();if(bad)shake()}
 function rCk(){const L=t(),bb=G.auto?G.turn=='b':G.flip,ms=G.over?[]:ckMoves(),forced=ms.some(m=>m.cap!=null);
  const from=new Set(ms.map(m=>m.from)),ts=new Set(ms.filter(m=>m.from==G.sel).map(m=>m.to));let h='';
  for(let v=0;v<64;v++){const i=bb?63-v:v,r=i>>3,c=i&7,p=G.b[i],cl=['sq',(r+c)%2?'dk':'lt'];
@@ -516,8 +543,7 @@ function rCk(){const L=t(),bb=G.auto?G.turn=='b':G.flip,ms=G.over?[]:ckMoves(),f
  const pl=c=>`<div class="pl${!G.over&&G.turn==c?' on':''}"><i class="dkk ${c}"></i><b>${cname(c)}</b><span class="capd"><small>${cnt(c)} ${L.pcs}${G.b.some(p=>p&&p.c==c&&p.k)?' · '+G.b.filter(p=>p&&p.c==c&&p.k).length+' ♛':''}</small></span></div>`;
  const stt=G.over?(G.over.w?`${cname(G.over.w)} ${L.win}`:L.agreed):`${L.turn}: ${cname(G.turn)}${G.chain>=0?' — '+L.cont2:forced?' — '+L.must:''}`;setTag(L.games.checkers[0],stt);
  stage.innerHTML=meta(stt,!!G.over,'')+`<div class="gw ck"><div class="bcol">${pl(bb?'w':'b')}<div class="bwrap"><div class="frame"><div class="board" id="bd">${h}</div></div></div>${pl(bb?'b':'w')}</div>
- <aside class="side"><p class="ask">${L.twoP}</p><div class="row"><button type="button" class="ghost" id="un"${G.hist.length?'':' disabled'}>${L.undo}</button><button type="button" class="ghost" id="fp">${L.flip}</button></div>
- <div class="row">${G.over?`<button type="button" id="ng">${L.newg}</button>`:`<button type="button" class="ghost" id="dr">${L.drawB}</button><button type="button" class="ghost" id="rs">${L.resign}</button>`}</div></aside></div>`;
+ <aside class="side"><p class="ask">${L.twoP}</p><div class="acts">${AB('un','undo',L.undo,'',!G.hist.length)}${AB('fp','flip',L.flip)}${G.over?AB('ng','newg',L.newg,'pri wide'):AB('dr','draw',L.drawB)+AB('rs','resign',L.resign,'dng')}</div></aside></div>`;
  $('#bd').onclick=e=>{const b=e.target.closest('.sq');if(b)ckClick(+b.dataset.i)};
  $('#un').onclick=undo;$('#fp').onclick=()=>{G.flip=!G.flip;render()};
  if($('#ng'))$('#ng').onclick=()=>{ckNew();render()};
@@ -561,7 +587,7 @@ function rSol(){const L=t(),cs=getComputedStyle(stage),W=stage.clientWidth-parse
  const canFin=!G.won&&!G.stock.length&&G.tab.every(tb=>tb.every(c=>c.up))&&(G.waste.length<=1);
  const el=Math.round(((G.tEnd||Date.now())-G.t0)/1000),stt=G.won?L.solWin:`${L.games.sol[0]} · ${L.lv[G.lv]}${G.dk==2?' · '+L.dk2.split(' · ')[0]:''}`;setTag(L.games.sol[0],`${L.time} ${fmt(el)} · ${L.movesN} ${G.moves}`);
  stage.innerHTML=meta(stt,G.won,`<span>${L.time} <b id="tm">${fmt(el)}</b></span><span>${L.movesN} <b>${G.moves}</b></span>${G.maxP?`<span>${L.pass} <b>${G.pass}/${G.maxP}</b></span>`:''}`)+
- `<div class="row"><button type="button" class="ghost" id="un"${G.hist.length&&!G.won?'':' disabled'}>${L.undo}</button><button type="button" class="ghost" id="nd">${L.deal}</button>${canFin?`<button type="button" id="af" style="background:${MC.sol};border-color:${MC.sol};color:#fff">${L.fin}</button>`:''}</div>
+ `<div class="acts row3">${AB('un','undo',L.undo,'',!(G.hist.length&&!G.won))}${AB('nd','deal',L.deal)}${canFin?AB('af','fin',L.fin,'pri'):''}</div>
  <div class="solw"><div id="sol" style="--cw:${cw}px;--ch:${ch}px;height:${y0+maxH+pad}px">${h}</div>${G.won?`<div class="won"><div><b>${L.solWin}</b><span>${L.time} ${fmt(el)} · ${L.movesN} ${G.moves}</span><button type="button" id="ag">${L.deal}</button></div></div>`:''}</div>`;
  $('#stock').onclick=drawStock;$('#un').onclick=undo;$('#nd').onclick=()=>{clearInterval(G.af);solNew();render()};if($('#af'))$('#af').onclick=autoFin;if($('#ag'))$('#ag').onclick=()=>{solNew();render()};
  $('#sol').onpointerdown=solDown}
@@ -606,7 +632,7 @@ function rSd(){const L=t(),s=G.sel,sv=s>=0?G.val[s]:0;let h='';
  stage.innerHTML=meta(stt,G.won,`<span>${L.time} <b id="tm">${fmt(el)}</b></span>${G.hard&&!G.won?'':`<span class="xs" aria-label="${L.mist}: ${G.mist}">${L.mist} ${G.mist?(G.mist>12?`<i>✕</i><b>×${G.mist}</b>`:[...Array(G.mist)].map(()=>'<i>✕</i>').join('')):'<b>0</b>'}</span>`}${bst?`<span>${L.best} <b>${fmt(bst)}</b></span>`:''}`)+
  `<div class="sdw" style="--mc:${MC.sudoku}"><div class="sd" id="sd">${h}</div><div class="side">
  <div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button type="button" class="nk" data-d="${d}"${left(d)<=0?' disabled':''}>${d}<small>${Math.max(0,left(d))}</small></button>`).join('')}</div>
- <div class="tools"><button type="button" class="ghost" id="un"${G.hist.length&&!G.won?'':' disabled'}>${L.undo}</button><button type="button" class="ghost" id="er">${L.erase}</button><button type="button" class="ghost${G.nm?' on':''}" id="nm" aria-pressed="${G.nm}">${L.notes}</button><button type="button" class="ghost" id="hn"${G.hard?' disabled':''}>${L.hint}</button></div>
+ <div class="acts">${AB('un','undo',L.undo,'',!(G.hist.length&&!G.won))}${AB('er','erase',L.erase)}${AB('nm','notes',L.notes,G.nm?'on':'',false,` aria-pressed="${G.nm}"`)}${AB('hn','hint',L.hint,'',G.hard)}</div>
  ${G.won?`<button type="button" id="ag" style="background:${MC.sudoku};border-color:${MC.sudoku}">${L.again}</button>`:''}</div></div>`;
  if(G.shk){G.shk=0;stage.classList.remove('shk');void stage.offsetWidth;stage.classList.add('shk');const x=stage.querySelectorAll('.xs i');if(x.length)x[x.length-1].classList.add('new')}
  $('#sd').onclick=e=>{const b=e.target.closest('.c');if(b){G.sel=+b.dataset.i;render()}};
