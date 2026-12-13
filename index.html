@@ -38,6 +38,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
 </head>
 <body>
 <div class="snowfall" id="snowP" aria-hidden="true"></div>
+<div class="dl" id="dl" hidden role="dialog" aria-modal="true" aria-labelledby="dlh"><div class="dlb" id="dlb"></div></div>
 <div class="haze" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="wrap">
 <style>
@@ -52,7 +53,7 @@ h1 span{color:var(--mute);font:italic 600 .62em "Playfair Display",serif}
 </style>
 <header>
  <h1><svg class="logo" aria-hidden="true" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#2f5a3c"/><rect x="5" y="5" width="90" height="90" rx="20" fill="none" stroke="#d9b56c" stroke-width="3"/><ellipse cx="50" cy="64" rx="20" ry="24" fill="#1c2128"/><ellipse cx="50" cy="70" rx="13.5" ry="16.5" fill="#f7f3ea"/><circle cx="43.5" cy="54" r="4" fill="#fff"/><circle cx="56.5" cy="54" r="4" fill="#fff"/><circle cx="44" cy="54.5" r="2" fill="#1c2128"/><circle cx="56" cy="54.5" r="2" fill="#1c2128"/><circle cx="56.5" cy="54" r="5.6" fill="none" stroke="#d9b56c" stroke-width="1.6"/><path d="M45.5 59H54.5L50 64Z" fill="#f2a33a"/><path d="M43 67 50 70 57 67V73L50 70 43 73Z" fill="#e5484d"/><path d="M36 41Q38 17 53 13Q67 11 72 29L68 30Q64 21 57 23Q53 31 63 41Z" fill="#e0452f"/><rect x="34" y="36" width="32" height="7" rx="3.5" fill="#f4ede0"/><circle cx="71" cy="30" r="4.5" fill="#f4ede0"/><rect x="38" y="86" width="10" height="4" rx="2" fill="#f2a33a"/><rect x="52" y="86" width="10" height="4" rx="2" fill="#f2a33a"/></svg>Penclub <span id="sub">· salon gier</span></h1>
- <div class="hr"><button type="button" class="inst" id="inst" hidden>Zainstaluj</button><div class="lang" role="group" aria-label="Language"><button type="button" data-lang="pl">PL</button><button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button></div></div>
+ <div class="hr"><button type="button" class="inst" id="inst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg><span>Pobierz</span></button><div class="lang" role="group" aria-label="Language"><button type="button" data-lang="pl">PL</button><button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button></div></div>
 </header>
 
 <style>
@@ -405,7 +406,19 @@ body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 button,.sq,.c,.cd,.slot{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .wrap{padding-top:max(env(safe-area-inset-top),clamp(12px,2vw,28px));padding-bottom:max(env(safe-area-inset-bottom),12px);padding-left:max(env(safe-area-inset-left),clamp(12px,3vw,48px));padding-right:max(env(safe-area-inset-right),clamp(12px,3vw,48px))}
 body.play .wrap{padding-top:max(env(safe-area-inset-top),8px);padding-left:max(env(safe-area-inset-left),8px);padding-right:max(env(safe-area-inset-right),8px)}
-.inst{min-height:32px;padding:3px 12px;font-size:14px;color:var(--gold);border-color:rgba(201,163,90,.5)}
+.inst{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:3px 14px;font-size:15px;color:#fff3d6;background:linear-gradient(180deg,#d24a32,#9a2418)!important;border:1px solid #e6c06a!important}
+.inst svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dl{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(8,4,2,.72);padding:16px;backdrop-filter:blur(4px)}
+.dl[hidden]{display:none}
+.dlb{width:min(440px,100%);max-height:90vh;overflow:auto;background:#190c08;border:1px solid #c9a35a;border-radius:4px;padding:22px 22px 18px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.dlb h2{font:700 24px/1.2 "Playfair Display",serif;margin:0 0 4px;color:#f2d48a}.dlb>p{margin:0 0 14px;color:var(--mute)}
+.dlb ol{margin:0 0 14px;padding-left:22px;display:grid;gap:8px}.dlb li b{color:#f2d48a}
+.dlb .x{position:absolute;right:8px;top:8px;min-height:36px;width:36px;padding:0;border:0;font-size:22px;color:var(--mute)}
+.dlb .big{width:100%;min-height:54px;font-size:18px;background:linear-gradient(180deg,#d24a32,#9a2418);color:#fff3d6;border:1px solid #e6c06a;margin-bottom:14px}
+.dlb .url{display:flex;gap:8px;align-items:center;margin:6px 0 14px}.dlb .url code{flex:1;padding:10px;border:1px solid var(--line);font-size:14px;color:#f2d48a;overflow-wrap:anywhere}
+.dlb .qr{display:grid;place-items:center;margin:4px auto 10px;padding:10px;background:#f4ede0;width:max-content;max-width:100%;overflow-wrap:anywhere}.dlb .qr img,.dlb .qr canvas{display:block;width:168px;height:168px}
+.dlb .tabs{display:flex;gap:6px;margin-bottom:12px}.dlb .tabs button{flex:1;min-height:38px;font-size:15px}.dlb .tabs .on{border-color:#e6c06a;color:#f2d48a;background:rgba(201,163,90,.08)}
+.dlb small{color:var(--mute);display:block}
 .ios{font-size:14px;color:var(--mute);font-style:italic;margin:0}
 @media(max-width:600px){
  header{margin-bottom:10px}h1{font-size:22px}h1 span{display:none}.logo{width:30px;height:30px}
@@ -454,6 +467,13 @@ body.play .sd,.sd{border:8px solid transparent;border-image:repeating-linear-gra
 .act.pri,.act.on,.tools .on{background:linear-gradient(180deg,#d24a32,#9a2418);border-color:#e6c06a;color:#fff3d6}.act.pri svg,.act.on svg{stroke:#fff3d6}
 .clk.run{background:#c2412b;border-color:#e6c06a;color:#fff3d6}
 .pl.on b{color:#e6c06a}
+
+/* no sideways movement on phones */
+html,body{overflow-x:hidden;max-width:100%;position:relative}
+html{touch-action:pan-y pinch-zoom}
+body::after{inset:0!important;animation:grb 1s steps(4) infinite!important;transform:none!important}
+@keyframes grb{25%{background-position:-23px 17px}50%{background-position:31px -19px}75%{background-position:-13px -29px}}
+.haze,.snowfall{max-width:100vw}
 </style>
 
 <script>
@@ -819,7 +839,7 @@ function home(){if(G){if(!G.over&&!G.won){G.pausedAt=Date.now();SV[G.g]=G}else d
  stage.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{slv=b.dataset.s;st.set('slv',slv);home()});
  stage.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sdk=+b.dataset.k;st.set('sdk',sdk);home()});
  $('#go').onclick=()=>{delete SV[game];play(false)};if($('#ct'))$('#ct').onclick=()=>play(true)}
-function applyLang(){document.documentElement.lang=lang;$('#xmT').textContent={pl:'Wesołych Świąt',es:'¡Feliz Navidad!',en:'Merry Christmas'}[lang];$('#inst').textContent={pl:'Zainstaluj',es:'Instalar',en:'Install'}[lang];document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang==lang));$('#sub').textContent=t().sub;$('#credit').textContent=t().credit;render()}
+function applyLang(){document.documentElement.lang=lang;$('#xmT').textContent={pl:'Wesołych Świąt',es:'¡Feliz Navidad!',en:'Merry Christmas'}[lang];$('#inst span').textContent={pl:'Pobierz',es:'Descargar',en:'Download'}[lang];if(!$('#dl').hidden)openDl();document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang==lang));$('#sub').textContent=t().sub;$('#credit').textContent=t().credit;render()}
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;st.set('lang',lang);applyLang()});
 setInterval(()=>{if(!G||G.won||!G.t0)return;const e=fmt((Date.now()-G.t0)/1000),m=$('#tm');if(m)m.textContent=e;if(G.g=='sudoku')setTag('Sudoku',`${t().lv[G.lvl]} · ${e}`);else setTag(t().games.sol[0],`${t().time} ${e} · ${t().movesN} ${G.moves}`)},1000);
 document.addEventListener('keydown',e=>{if(!G||e.target.tagName=='INPUT')return;
@@ -834,10 +854,39 @@ window.PC={pseudo,apply,legal,attacked,solveG,sdGen};
 (()=>{const mk=(el,n,big)=>{let h='';for(let k=0;k<n;k++){const z=(big?2:1.5)+Math.random()*(big?3:2.5);h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${z}px;height:${z}px;--dx:${(Math.random()*40-20).toFixed(0)}px;animation-duration:${(big?7:5)+Math.random()*(big?9:5)}s;animation-delay:${(-Math.random()*14).toFixed(1)}s"></i>`}el.innerHTML=h};
  const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;if(!rm){mk($('#snowS'),45,0);mk($('#snowP'),innerWidth<600?16:50,1)}})();
 /* install as an app */
-let deferredInstall=null;const instB=$('#inst');
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;instB.hidden=false});
-instB.onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;instB.hidden=true};
-addEventListener('appinstalled',()=>{instB.hidden=true});
+let deferredInstall=null;const instB=$('#inst'),dl=$('#dl'),APP='https://anteczek7.github.io/PenClub/';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+addEventListener('appinstalled',()=>{deferredInstall=null;if(!dl.hidden)openDl()});
+const DL={pl:{t:'Pobierz Penclub na telefon',s:'Gra instaluje się jak aplikacja: ikona na ekranie głównym, pełny ekran, działa też bez internetu.',now:'Zainstaluj teraz',ios:'iPhone',and:'Android',pc:'Komputer',
+ iosS:['Otwórz grę w <b>Safari</b> (nie w Messengerze ani Instagramie).','Stuknij <b>Udostępnij</b> — kwadrat ze strzałką w górę.','Przewiń w dół i wybierz <b>Do ekranu początkowego</b> (po hiszpańsku: <b>Añadir a pantalla de inicio</b>).','Stuknij <b>Dodaj</b>.'],
+ andS:['Otwórz grę w <b>Chrome</b>.','Stuknij menu <b>⋮</b> w prawym górnym rogu.','Wybierz <b>Zainstaluj aplikację</b> lub <b>Dodaj do ekranu głównego</b>.','Potwierdź <b>Zainstaluj</b>.'],
+ pcS:'Zeskanuj kod aparatem telefonu, żeby otworzyć grę na telefonie:',here:'Tutaj, w Claude, nie da się zainstalować gry. Otwórz ten adres w przeglądarce telefonu:',copy:'Kopiuj',copied:'Skopiowano',done:'Penclub jest już zainstalowany na tym urządzeniu.',close:'Zamknij',dl:'Pobierz'},
+es:{t:'Descarga Penclub en tu móvil',s:'El juego se instala como una app: icono en la pantalla de inicio, pantalla completa y funciona sin internet.',now:'Instalar ahora',ios:'iPhone',and:'Android',pc:'Ordenador',
+ iosS:['Abre el juego en <b>Safari</b> (no en Messenger ni Instagram).','Toca <b>Compartir</b> — el cuadrado con la flecha hacia arriba.','Desliza hacia abajo y elige <b>Añadir a pantalla de inicio</b>.','Toca <b>Añadir</b>.'],
+ andS:['Abre el juego en <b>Chrome</b>.','Toca el menú <b>⋮</b> arriba a la derecha.','Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.','Confirma con <b>Instalar</b>.'],
+ pcS:'Escanea el código con la cámara del móvil para abrir el juego allí:',here:'Aquí, dentro de Claude, no se puede instalar. Abre esta dirección en el navegador del móvil:',copy:'Copiar',copied:'Copiado',done:'Penclub ya está instalado en este dispositivo.',close:'Cerrar',dl:'Descargar'},
+en:{t:'Get Penclub on your phone',s:'It installs like an app: an icon on your home screen, full screen, and it works offline.',now:'Install now',ios:'iPhone',and:'Android',pc:'Computer',
+ iosS:['Open the game in <b>Safari</b> (not inside Messenger or Instagram).','Tap <b>Share</b> — the square with an arrow pointing up.','Scroll down and choose <b>Add to Home Screen</b>.','Tap <b>Add</b>.'],
+ andS:['Open the game in <b>Chrome</b>.','Tap the <b>⋮</b> menu in the top right.','Choose <b>Install app</b> or <b>Add to Home screen</b>.','Confirm with <b>Install</b>.'],
+ pcS:'Scan the code with your phone camera to open the game there:',here:'The game can’t be installed here inside Claude. Open this address in your phone’s browser:',copy:'Copy',copied:'Copied',done:'Penclub is already installed on this device.',close:'Close',dl:'Download'}};
+const UA=navigator.userAgent,isIOS=/iP(hone|ad|od)/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),isAnd=/Android/.test(UA),inClaude=/claude|anthropic/i.test(location.hostname);
+let dlTab=isIOS?'ios':isAnd?'and':'pc';
+function loadQR(){return new Promise(r=>{if(window.QRCode)return r(true);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=()=>r(true);sc.onerror=()=>r(false);document.head.appendChild(sc)})}
+function openDl(){const D=DL[lang],inst=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+ let h=`<button type="button" class="x" id="dlx" aria-label="${D.close}">×</button><h2 id="dlh">${D.t}</h2><p>${D.s}</p>`;
+ if(inst)h+=`<p style="color:#f2d48a">${D.done}</p>`;
+ else{if(deferredInstall)h+=`<button type="button" class="big" id="dlnow">${D.now}</button>`;
+  if(inClaude)h+=`<small>${D.here}</small>`;
+  h+=`<div class="url"><code>${APP}</code><button type="button" id="dlcp">${D.copy}</button></div>`;
+  h+=`<div class="tabs">${['ios','and','pc'].map(k=>`<button type="button" data-t="${k}" class="${k==dlTab?'on':''}">${D[k]}</button>`).join('')}</div>`;
+  h+=dlTab=='pc'?`<small>${D.pcS}</small><div class="qr" id="qr"></div>`:`<ol>${D[dlTab+'S'].map(x=>`<li>${x}</li>`).join('')}</ol>`}
+ $('#dlb').innerHTML=h;dl.hidden=false;
+ $('#dlx').onclick=()=>{dl.hidden=true};
+ if($('#dlnow'))$('#dlnow').onclick=async()=>{const e=deferredInstall;if(!e)return;e.prompt();try{await e.userChoice}catch(x){}deferredInstall=null;openDl()};
+ if($('#dlcp'))$('#dlcp').onclick=()=>{try{navigator.clipboard.writeText(APP).then(()=>{$('#dlcp').textContent=D.copied}).catch(()=>{})}catch(x){}};
+ $('#dlb').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{dlTab=b.dataset.t;openDl()});
+ if($('#qr'))loadQR().then(ok=>{const q=$('#qr');if(!q)return;if(ok&&window.QRCode){q.innerHTML='';new QRCode(q,{text:APP,width:168,height:168,colorDark:'#190c08',colorLight:'#f4ede0'})}else q.innerHTML=`<code style="color:#190c08">${APP}</code>`})}
+instB.onclick=openDl;dl.onclick=e=>{if(e.target==dl)dl.hidden=true};addEventListener('keydown',e=>{if(e.key=='Escape'&&!dl.hidden)dl.hidden=true});
 const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
 window.PCios=/iP(hone|ad|od)/.test(navigator.userAgent)&&!standalone;
 try{if('serviceWorker' in navigator&&location.protocol=='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
