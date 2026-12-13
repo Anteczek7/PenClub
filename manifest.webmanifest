@@ -1,7 +1,7 @@
 {
   "name": "Penclub — salon gier",
   "short_name": "Penclub",
-  "description": "Szachy, warcaby, pasjans i sudoku w klimacie klubu dżentelmenów.",
+  "description": "Chess, checkers, solitaire and sudoku in a gentlemen's club · Ajedrez, damas, solitario y sudoku.",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",
