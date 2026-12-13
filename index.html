@@ -53,7 +53,7 @@ h1 span{color:var(--mute);font:italic 600 .62em "Playfair Display",serif}
 </style>
 <header>
  <h1><svg class="logo" aria-hidden="true" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#2f5a3c"/><rect x="5" y="5" width="90" height="90" rx="20" fill="none" stroke="#d9b56c" stroke-width="3"/><ellipse cx="50" cy="64" rx="20" ry="24" fill="#1c2128"/><ellipse cx="50" cy="70" rx="13.5" ry="16.5" fill="#f7f3ea"/><circle cx="43.5" cy="54" r="4" fill="#fff"/><circle cx="56.5" cy="54" r="4" fill="#fff"/><circle cx="44" cy="54.5" r="2" fill="#1c2128"/><circle cx="56" cy="54.5" r="2" fill="#1c2128"/><circle cx="56.5" cy="54" r="5.6" fill="none" stroke="#d9b56c" stroke-width="1.6"/><path d="M45.5 59H54.5L50 64Z" fill="#f2a33a"/><path d="M43 67 50 70 57 67V73L50 70 43 73Z" fill="#e5484d"/><path d="M36 41Q38 17 53 13Q67 11 72 29L68 30Q64 21 57 23Q53 31 63 41Z" fill="#e0452f"/><rect x="34" y="36" width="32" height="7" rx="3.5" fill="#f4ede0"/><circle cx="71" cy="30" r="4.5" fill="#f4ede0"/><rect x="38" y="86" width="10" height="4" rx="2" fill="#f2a33a"/><rect x="52" y="86" width="10" height="4" rx="2" fill="#f2a33a"/></svg>Penclub <span id="sub">· salon gier</span></h1>
- <div class="hr"><button type="button" class="inst" id="inst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg><span>Pobierz</span></button><div class="lang" role="group" aria-label="Language"><button type="button" data-lang="pl">PL</button><button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button></div></div>
+ <div class="hr"><div class="lang" role="group" aria-label="Language"><button type="button" data-lang="pl">PL</button><button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button></div></div>
 </header>
 
 <style>
@@ -474,6 +474,16 @@ html{touch-action:pan-y pinch-zoom}
 body::after{inset:0!important;animation:grb 1s steps(4) infinite!important;transform:none!important}
 @keyframes grb{25%{background-position:-23px 17px}50%{background-position:31px -19px}75%{background-position:-13px -29px}}
 .haze,.snowfall{max-width:100vw}
+
+.getapp{position:relative;z-index:62;display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px;padding:18px;border:1px solid rgba(230,192,106,.5);border-radius:4px;background:linear-gradient(135deg,rgba(47,106,70,.28),rgba(194,65,43,.18))}
+.getapp img{width:64px;height:64px;border-radius:14px;flex:none}
+.getapp div{flex:1 1 220px}.getapp b{display:block;font:700 20px/1.2 "Playfair Display",serif;color:#f2d48a}.getapp p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.getapp .inst{min-height:52px;padding:10px 26px;font-size:18px;flex:none}
+@media(max-width:600px){.getapp .inst{width:100%;justify-content:center}}
+
+.getapp .qrP{flex:0 0 auto;width:max-content;padding:8px;background:#f4ede0;border:3px solid #c2412b;outline:2px solid #e6c06a;line-height:0}.qrP img,.qrP canvas{display:block;width:132px;height:132px}
+.getapp .scan{color:#f2d48a;font-style:italic;margin-top:8px}
+@media(max-width:600px){.getapp{justify-content:center;text-align:center}.qrP{margin:0 auto}}
 </style>
 
 <script>
@@ -831,7 +841,9 @@ function home(){if(G){if(!G.over&&!G.won){G.pausedAt=Date.now();SV[G.g]=G}else d
  <div><p class="lbl">${L.gameL}</p><div class="modes">${GAMES.map(g=>`<button type="button" class="mode${g==game?' on':''}" data-g="${g}" style="--mc:${MC[g]}"><svg class="holly" viewBox="0 0 44 26" aria-hidden="true"><path d="M22 14Q12 2 2 8q6 1 5 6q5-1 6 4q3-4 9-4z" fill="#2f7a4a"/><path d="M22 14Q32 2 42 8q-6 1-5 6q-5-1-6 4q-3-4-9-4z" fill="#3f8a56"/><circle cx="19" cy="15" r="3" fill="#d23c2c"/><circle cx="25" cy="15" r="3" fill="#e0452f"/><circle cx="22" cy="19.5" r="3" fill="#c2412b"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[g]}</svg><span class="tx"><b>${L.games[g][0]}</b><small>${L.games[g][1]}</small></span></button>`).join('')}</div></div>
  ${opt}<div class="row"><button type="button" id="go" style="--mc:${MC[game]}">${L.play} →</button>${SV[game]?`<button type="button" class="ghost" id="ct">${L.cont}</button>`:''}</div>
  ${window.PCios?`<p class="ios">${L.iosHint}</p>`:''}<section class="chron"><div class="chh"><p class="lbl">${L.chTitle}</p><b id="chsum"></b></div><div class="fig" id="chart"></div>
- <div class="leg">${GAMES.map(g=>`<span><i style="background:${CC[g]}"></i>${L.games[g][0]}</span>`).join('')}<small id="chsrc"></small></div></section>`;
+ <div class="leg">${GAMES.map(g=>`<span><i style="background:${CC[g]}"></i>${L.games[g][0]}</span>`).join('')}<small id="chsrc"></small></div></section>
+ ${window.PCstandalone?'':`<section class="getapp"><div class="qrP" id="qrP" aria-label="QR: ${APP}"></div><div><b>${DL[lang].t}</b><p>${DL[lang].s}</p><p class="scan">${DL[lang].pcS}</p></div><button type="button" class="inst" id="inst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg><span>${DL[lang].dl}</span></button></section>`}`;
+ if($('#inst'))$('#inst').onclick=openDl;if($('#qrP'))loadQR().then(ok=>{const q=$('#qrP');if(!q)return;if(ok&&window.QRCode){q.innerHTML='';new QRCode(q,{text:APP,width:132,height:132,colorDark:'#190c08',colorLight:'#f4ede0'})}else q.innerHTML='<img src="apple-touch-icon.png" alt="" width="96" height="96">'});
  chRO.disconnect();chRO.observe($('#chart'));loadChron();
  stage.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{game=b.dataset.g;st.set('game',game);home()});
  stage.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lvl=b.dataset.l;st.set('lvl',lvl);home()});
@@ -839,7 +851,7 @@ function home(){if(G){if(!G.over&&!G.won){G.pausedAt=Date.now();SV[G.g]=G}else d
  stage.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{slv=b.dataset.s;st.set('slv',slv);home()});
  stage.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sdk=+b.dataset.k;st.set('sdk',sdk);home()});
  $('#go').onclick=()=>{delete SV[game];play(false)};if($('#ct'))$('#ct').onclick=()=>play(true)}
-function applyLang(){document.documentElement.lang=lang;$('#xmT').textContent={pl:'Wesołych Świąt',es:'¡Feliz Navidad!',en:'Merry Christmas'}[lang];$('#inst span').textContent={pl:'Pobierz',es:'Descargar',en:'Download'}[lang];if(!$('#dl').hidden)openDl();document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang==lang));$('#sub').textContent=t().sub;$('#credit').textContent=t().credit;render()}
+function applyLang(){document.documentElement.lang=lang;$('#xmT').textContent={pl:'Wesołych Świąt',es:'¡Feliz Navidad!',en:'Merry Christmas'}[lang];if(!$('#dl').hidden)openDl();document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang==lang));$('#sub').textContent=t().sub;$('#credit').textContent=t().credit;render()}
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;st.set('lang',lang);applyLang()});
 setInterval(()=>{if(!G||G.won||!G.t0)return;const e=fmt((Date.now()-G.t0)/1000),m=$('#tm');if(m)m.textContent=e;if(G.g=='sudoku')setTag('Sudoku',`${t().lv[G.lvl]} · ${e}`);else setTag(t().games.sol[0],`${t().time} ${e} · ${t().movesN} ${G.moves}`)},1000);
 document.addEventListener('keydown',e=>{if(!G||e.target.tagName=='INPUT')return;
@@ -854,7 +866,7 @@ window.PC={pseudo,apply,legal,attacked,solveG,sdGen};
 (()=>{const mk=(el,n,big)=>{let h='';for(let k=0;k<n;k++){const z=(big?2:1.5)+Math.random()*(big?3:2.5);h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${z}px;height:${z}px;--dx:${(Math.random()*40-20).toFixed(0)}px;animation-duration:${(big?7:5)+Math.random()*(big?9:5)}s;animation-delay:${(-Math.random()*14).toFixed(1)}s"></i>`}el.innerHTML=h};
  const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;if(!rm){mk($('#snowS'),45,0);mk($('#snowP'),innerWidth<600?16:50,1)}})();
 /* install as an app */
-let deferredInstall=null;const instB=$('#inst'),dl=$('#dl'),APP='https://anteczek7.github.io/PenClub/';
+let deferredInstall=null;const dl=$('#dl'),APP='https://anteczek7.github.io/PenClub/';
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 addEventListener('appinstalled',()=>{deferredInstall=null;if(!dl.hidden)openDl()});
 const DL={pl:{t:'Pobierz Penclub na telefon',s:'Gra instaluje się jak aplikacja: ikona na ekranie głównym, pełny ekran, działa też bez internetu.',now:'Zainstaluj teraz',ios:'iPhone',and:'Android',pc:'Komputer',
@@ -886,7 +898,8 @@ function openDl(){const D=DL[lang],inst=(window.matchMedia&&matchMedia('(display
  if($('#dlcp'))$('#dlcp').onclick=()=>{try{navigator.clipboard.writeText(APP).then(()=>{$('#dlcp').textContent=D.copied}).catch(()=>{})}catch(x){}};
  $('#dlb').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{dlTab=b.dataset.t;openDl()});
  if($('#qr'))loadQR().then(ok=>{const q=$('#qr');if(!q)return;if(ok&&window.QRCode){q.innerHTML='';new QRCode(q,{text:APP,width:168,height:168,colorDark:'#190c08',colorLight:'#f4ede0'})}else q.innerHTML=`<code style="color:#190c08">${APP}</code>`})}
-instB.onclick=openDl;dl.onclick=e=>{if(e.target==dl)dl.hidden=true};addEventListener('keydown',e=>{if(e.key=='Escape'&&!dl.hidden)dl.hidden=true});
+dl.onclick=e=>{if(e.target==dl)dl.hidden=true};addEventListener('keydown',e=>{if(e.key=='Escape'&&!dl.hidden)dl.hidden=true});
+window.PCstandalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
 const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
 window.PCios=/iP(hone|ad|od)/.test(navigator.userAgent)&&!standalone;
 try{if('serviceWorker' in navigator&&location.protocol=='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
