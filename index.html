@@ -361,6 +361,12 @@ body.play .sd,.sd{background:#1c2b21;border:2px solid #c9a35a;box-shadow:0 0 0 6
 .c:hover{background:#2c4434}.c.p{background:#2a4031}.c.m{background:#3d5a3f;color:#fff3d6}.c.s{background:#8a6a2a;color:#fff3d6}
 .c.e{color:#ff6b55;text-decoration:none}.c.h{color:#9fd6a8}
 .nt{color:#b9a886}
+
+/* club chronicle chart */
+.chron{margin-top:10px;padding-top:18px;border-top:1px solid var(--line)}
+.chh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}.chh .lbl{margin:0}.chh b{font:600 22px "Playfair Display",serif;color:var(--gold)}
+.chron .fig{position:relative;height:clamp(180px,26vh,260px);margin-top:10px}.chron .fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:15px;color:var(--mute);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:1px;margin-right:6px}.leg small{margin-left:auto;font-style:italic;font-size:14px}
 </style>
 
 <script>
@@ -380,7 +386,7 @@ const T={pl:{sub:'· salon gier',tagHome:'Salon gier · zapraszamy do stolików'
  must:'bicie obowiązkowe',cont2:'bij dalej tym samym pionem',crown:'Damka!',pcs:'pionów',noMv:'brak ruchów',
  time:'Czas',movesN:'Ruchy',fin:'Dokończ automatycznie',solWin:'Pasjans ułożony!',deal:'Nowe rozdanie',
  notes:'Notatki',erase:'Gumka',hint:'Podpowiedź',mist:'Błędy',sdWin:'Sudoku rozwiązane!',best:'Rekord',bravo:'Brawo!',gen:'Losuję planszę…',
- hs:['rozegranych partii szachów','partii warcabów','ułożonych pasjansów','rozwiązanych sudoku'],again:'Jeszcze raz',
+ chTitle:'Kronika klubu · ostatnie 14 dni',chGames:'ukończonych gier',today:'dziś',chEmpty:'Jeszcze nikt nie zagrał — zacznij pierwszą partię',chClub:'Wszyscy gracze Penclubu · dane z Supabase',chLocal:'Tylko ta przeglądarka — baza klubu niedostępna z tego miejsca',hs:['rozegranych partii szachów','partii warcabów','ułożonych pasjansów','rozwiązanych sudoku'],again:'Jeszcze raz',
  credit:'Penclub · z tej samej rodziny co Penguess i Pengeo. Postęp i rekordy zapisują się w tej przeglądarce.',
  rk:['','A','2','3','4','5','6','7','8','9','10','W','D','K']},
 en:{sub:'· games parlour',tagHome:'Games parlour · do take a seat',
@@ -391,7 +397,7 @@ en:{sub:'· games parlour',tagHome:'Games parlour · do take a seat',
  must:'capture is forced',cont2:'keep jumping with the same piece',crown:'Crowned!',pcs:'pieces',noMv:'no moves',
  time:'Time',movesN:'Moves',fin:'Finish automatically',solWin:'Solitaire solved!',deal:'New deal',
  notes:'Notes',erase:'Erase',hint:'Hint',mist:'Mistakes',sdWin:'Sudoku solved!',best:'Best',bravo:'Bravo!',gen:'Dealing a puzzle…',
- hs:['chess games played','checkers games','solitaires solved','sudokus solved'],again:'Play again',
+ chTitle:'Club chronicle · last 14 days',chGames:'finished games',today:'today',chEmpty:'No one has played yet — start the first game',chClub:'All Penclub players · data from Supabase',chLocal:'This browser only — the club database is not reachable from here',hs:['chess games played','checkers games','solitaires solved','sudokus solved'],again:'Play again',
  credit:'Penclub · from the same family as Penguess and Pengeo. Progress and records are kept in this browser.',
  rk:['','A','2','3','4','5','6','7','8','9','10','J','Q','K']}};
 const t=()=>T[lang];
@@ -657,7 +663,38 @@ function startSd(){stage.innerHTML=`<p class="stt">${t().gen}</p>`;setTimeout(()
 
 /* ---------- shared ---------- */
 function meta(stt,win,extra){return `<div class="meta"><span class="stt${win?' win':''}">${stt}</span><span class="mtr">${extra}<button type="button" class="quit" id="qt">${t().menu}</button></span></div>`}
-function done(){if(G.counted)return;G.counted=1;const k={chess:'n_chess',checkers:'n_ck',sol:'n_sol',sudoku:'n_sd'}[G.g];st.set(k,st.get(k,0)+1)}
+function done(){if(G.counted)return;G.counted=1;const k={chess:'n_chess',checkers:'n_ck',sol:'n_sol',sudoku:'n_sd'}[G.g];st.set(k,st.get(k,0)+1);try{logGame(gameRow())}catch(e){}}
+/* ---------- club chronicle: Supabase log + chart ---------- */
+const SB={url:'https://aouxsvcacnwhxeheupgq.supabase.co/rest/v1/penclub_games',key:'sb_publishable_uQ6VH1KIJvw782z6etqzwg_J5SRGx0m'};
+const CC={chess:'#c9a35a',checkers:'#6f9a72',sol:'#c2412b',sudoku:'#e8d7b5'};
+const clampI=(v,a,b)=>Math.max(a,Math.min(b,Math.round(v||0)));
+function gameRow(){const g=G.g,r={game:g};
+ if(g=='chess'){r.result=G.over.w?(G.over.w=='w'?'white':'black'):'draw';r.level=String(G.tc);r.seconds=clampI((G.used.w+G.used.b)/1000,0,86400);r.moves=clampI(G.log.length,0,10000)}
+ if(g=='checkers'){r.result=G.over.w?(G.over.w=='w'?'white':'black'):'draw';r.moves=clampI(G.hist.length,0,10000)}
+ if(g=='sol'){r.result='win';r.level=G.lv;r.decks=G.dk;r.seconds=clampI((G.tEnd-G.t0)/1000,0,86400);r.moves=clampI(G.moves,0,10000)}
+ if(g=='sudoku'){r.result='solved';r.level=G.lvl;r.seconds=clampI((G.tEnd-G.t0)/1000,0,86400);r.mistakes=clampI(G.mist,0,1000)}return r}
+function logGame(row){const l=st.get('log',[]);l.push({game:row.game,created_at:new Date().toISOString()});st.set('log',l.slice(-1000));CH.at=0;
+ try{fetch(SB.url,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)}).then(()=>{CH.at=0}).catch(()=>{})}catch(e){}}
+const CH={rows:null,src:'',at:0};
+const dkey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+async function loadChron(){if(CH.rows&&Date.now()-CH.at<30000)return drawChart();
+ const from=new Date();from.setHours(0,0,0,0);from.setDate(from.getDate()-13);
+ try{const r=await fetch(`${SB.url}?select=game,created_at&created_at=gte.${encodeURIComponent(from.toISOString())}&order=created_at.asc&limit=10000`,{headers:{apikey:SB.key}});if(!r.ok)throw 0;CH.rows=await r.json();CH.src='club'}
+ catch(e){CH.rows=st.get('log',[]).filter(x=>new Date(x.created_at)>=from);CH.src='local'}
+ CH.at=Date.now();drawChart()}
+function drawChart(){const el=$('#chart');if(!el||!CH.rows)return;const L=t(),W=el.clientWidth,H=el.clientHeight;if(!W)return;
+ const days=[...Array(14)].map((_,k)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-13+k);return d}),keys=days.map(dkey);
+ const cnt=keys.map(()=>({chess:0,checkers:0,sol:0,sudoku:0}));for(const x of CH.rows){const i=keys.indexOf(dkey(x.created_at));if(i>=0&&cnt[i][x.game]!=null)cnt[i][x.game]++}
+ const tot=cnt.map(c=>GAMES.reduce((a,g)=>a+c[g],0)),all=tot.reduce((a,b)=>a+b,0),mx=Math.max(...tot),step=mx<=4?1:mx<=10?2:mx<=25?5:Math.ceil(mx/5/5)*5,top=Math.max(step*2,Math.ceil(mx/step)*step);
+ const l=30,r=8,tp=12,b=26,cw=(W-l-r)/14,bw=Math.min(34,cw*.62),y=v=>tp+(H-tp-b)*(1-v/top),narrow=W<520;let s='';
+ for(let v=0;v<=top;v+=step)s+=`<path d="M${l} ${y(v)}H${W-r}" stroke="rgba(201,163,90,${v?.12:.35})"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#9c7f62">${v}</text>`;
+ cnt.forEach((c,i)=>{const x=l+cw*i+(cw-bw)/2;let acc=0;GAMES.forEach(g=>{if(!c[g])return;const y1=y(acc),y2=y(acc+c[g]);s+=`<rect x="${x}" y="${y2}" width="${bw}" height="${Math.max(1,y1-y2-1)}" fill="${CC[g]}"><title>${L.games[g][0]}: ${c[g]}</title></rect>`;acc+=c[g]});
+  if(tot[i]&&!narrow)s+=`<text x="${x+bw/2}" y="${y(tot[i])-5}" text-anchor="middle" font-size="12" fill="#ecd9bc">${tot[i]}</text>`;
+  if(!narrow||i%2==1)s+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="${i==13?'#c9a35a':'#9c7f62'}">${i==13?L.today:days[i].getDate()+'.'+(days[i].getMonth()+1)}</text>`});
+ if(!all)s+=`<text x="${(W+l)/2}" y="${H/2}" text-anchor="middle" font-size="15" fill="#9c7f62" font-style="italic">${L.chEmpty}</text>`;
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" font-family="EB Garamond,Georgia,serif" role="img" aria-label="${L.chTitle}">${s}</svg>`;
+ $('#chsum').textContent=`${all} ${L.chGames}`;$('#chsrc').textContent=CH.src=='club'?L.chClub:L.chLocal}
+const chRO=new ResizeObserver(()=>drawChart());
 function undo(){if(!G.hist.length)return;const h=JSON.parse(G.hist.pop());
  if(G.g=='chess'){Object.assign(G,h);G.ts=Date.now();G.over=null;G.counted=0;G.legal=legal(G.s);G.sel=-1;G.promo=null}
  else if(G.g=='checkers'){Object.assign(G,h);G.chain=-1;G.taken=[];G.sel=-1;G.over=null;G.counted=0}
@@ -673,7 +710,10 @@ function home(){if(G){if(!G.over&&!G.won){G.pausedAt=Date.now();SV[G.g]=G}else d
  if(game=='sol')opt=`<div><p class="lbl">${L.lvlL}</p><div class="chips">${Object.keys(SLV).map(k=>`<button type="button" class="chip${k==slv?' on':''}" data-s="${k}">${L.lv[k]}</button>`).join('')}</div><p class="ask" style="margin-top:8px">${L.slD[slv]}</p></div><div><p class="lbl">${L.dkL}</p><div class="chips">${[1,2].map(n=>`<button type="button" class="chip${n==sdk?' on':''}" data-k="${n}">${L['dk'+n]}</button>`).join('')}</div></div>`;
  stage.innerHTML=`<div class="hstats">${GAMES.map((g,k)=>`<div class="hs" style="--mc:${MC[g]}"><span class="mi"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[g]}</svg></span><div><b>${n[k]}</b><small>${L.hs[k]}</small></div></div>`).join('')}</div>
  <div><p class="lbl">${L.gameL}</p><div class="modes">${GAMES.map(g=>`<button type="button" class="mode${g==game?' on':''}" data-g="${g}" style="--mc:${MC[g]}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[g]}</svg><span class="tx"><b>${L.games[g][0]}</b><small>${L.games[g][1]}</small></span></button>`).join('')}</div></div>
- ${opt}<div class="row"><button type="button" id="go" style="--mc:${MC[game]}">${L.play} →</button>${SV[game]?`<button type="button" class="ghost" id="ct">${L.cont}</button>`:''}</div>`;
+ ${opt}<div class="row"><button type="button" id="go" style="--mc:${MC[game]}">${L.play} →</button>${SV[game]?`<button type="button" class="ghost" id="ct">${L.cont}</button>`:''}</div>
+ <section class="chron"><div class="chh"><p class="lbl">${L.chTitle}</p><b id="chsum"></b></div><div class="fig" id="chart"></div>
+ <div class="leg">${GAMES.map(g=>`<span><i style="background:${CC[g]}"></i>${L.games[g][0]}</span>`).join('')}<small id="chsrc"></small></div></section>`;
+ chRO.disconnect();chRO.observe($('#chart'));loadChron();
  stage.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{game=b.dataset.g;st.set('game',game);home()});
  stage.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lvl=b.dataset.l;st.set('lvl',lvl);home()});
  stage.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{st.set('clk',b.dataset.c);home()});
