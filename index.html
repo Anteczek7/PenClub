@@ -38,6 +38,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-of
 </head>
 <body>
 <div class="snowfall" id="snowP" aria-hidden="true"></div>
+<div class="vic" id="win" hidden role="dialog" aria-modal="true" aria-labelledby="winh"><canvas id="cfx"></canvas><div class="winb" id="winb"></div></div>
 <div class="dl" id="dl" hidden role="dialog" aria-modal="true" aria-labelledby="dlh"><div class="dlb" id="dlb"></div></div>
 <div class="haze" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="wrap">
@@ -515,6 +516,25 @@ body.play .sd,.sd{border-image:linear-gradient(135deg,#f2f8fc,#a9c4dc 50%,#eaf4f
 .qrP{border-color:#6f9fcf!important;outline-color:#d6e8f5!important}
 .dlb{border-color:#a9cbe6}.dlb li b,.dlb .url code{color:#cfe3f5}
 .leg i[style*="#c2412b"]{background:#7fb2dc!important}
+
+/* victory screen */
+.vic{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 40%,rgba(54,95,140,.45),rgba(6,10,18,.82) 70%);backdrop-filter:blur(3px)}
+.vic[hidden]{display:none}
+#cfx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.winb{position:relative;z-index:1;width:min(420px,100%);text-align:center;padding:26px 24px 18px;background:linear-gradient(180deg,#16243a,#101a2b);border:1px solid #a9cbe6;outline:1px solid rgba(169,203,230,.35);outline-offset:5px;border-radius:4px;box-shadow:0 30px 90px rgba(0,0,0,.7),0 0 80px rgba(127,178,220,.25)}
+.vic.in .winb{animation:wpop .55s cubic-bezier(.2,1.5,.4,1)}@keyframes wpop{from{transform:scale(.6) translateY(30px);opacity:0}}
+.wpg{width:92px;height:92px;margin:-70px auto 6px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}.wpg svg{width:100%;height:100%}
+.vic.in .wpg{animation:wjump .9s ease-in-out .3s 3}@keyframes wjump{30%{transform:translateY(-22px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}80%{transform:translateY(-6px)}}
+.winb h2{font:700 clamp(30px,7vw,40px)/1.05 "Playfair Display",serif;margin:0;color:#f2f7fb;text-shadow:0 0 24px rgba(159,211,255,.5)}
+.vic.in .winb h2{animation:wglow 2s ease-in-out infinite alternate}@keyframes wglow{to{text-shadow:0 0 34px rgba(159,211,255,.85)}}
+.wsub{margin:6px 0 14px;color:#cfe3f5;font-size:17px}
+.wst{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;margin-bottom:18px;padding:10px 0;border-top:1px solid rgba(169,203,230,.2);border-bottom:1px solid rgba(169,203,230,.2)}
+.wst small{display:block;color:#93a9c0;font-size:13px}.wst b{font:600 20px "Playfair Display",serif;color:#f2f7fb}
+.wbt{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+.wbt button{min-height:54px;font:600 18px "Playfair Display",serif;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:3px}
+.wbt .wa{background:linear-gradient(180deg,#6f9fcf,#365f8c);border:1px solid #d6e8f5;color:#f4f9fd}.wbt .wa svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.wbt button:not(.wa){border-color:rgba(169,203,230,.5);color:#cfe3f5}
+.wv{margin-top:10px;min-height:36px;border:0;color:#93a9c0;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 </style>
 
 <script>
@@ -534,7 +554,7 @@ const T={pl:{sub:'· zimowy salon gier',tagHome:'Salon gier · zapraszamy do sto
  must:'bicie obowiązkowe',cont2:'bij dalej tym samym pionem',crown:'Damka!',pcs:'pionów',noMv:'brak ruchów',
  time:'Czas',movesN:'Ruchy',fin:'Dokończ automatycznie',solWin:'Pasjans ułożony!',deal:'Nowe rozdanie',
  notes:'Notatki',erase:'Gumka',hint:'Podpowiedź',mist:'Błędy',sdWin:'Sudoku rozwiązane!',best:'Rekord',bravo:'Brawo!',gen:'Losuję planszę…',
- iosHint:'Na iPhonie: Udostępnij → „Do ekranu początkowego”, aby grać jak w aplikacji.',chTitle:'Kronika klubu · ostatnie 14 dni',chGames:'ukończonych gier',today:'dziś',chEmpty:'Jeszcze nikt nie zagrał — zacznij pierwszą partię',chClub:'Wszyscy gracze Penclubu · dane z Supabase',chLocal:'Tylko ta przeglądarka — baza klubu niedostępna z tego miejsca',hs:['rozegranych partii szachów','partii warcabów','ułożonych pasjansów','rozwiązanych sudoku'],again:'Jeszcze raz',
+ iosHint:'Na iPhonie: Udostępnij → „Do ekranu początkowego”, aby grać jak w aplikacji.',chTitle:'Kronika klubu · ostatnie 14 dni',chGames:'ukończonych gier',today:'dziś',chEmpty:'Jeszcze nikt nie zagrał — zacznij pierwszą partię',chClub:'Wszyscy gracze Penclubu · dane z Supabase',chLocal:'Tylko ta przeglądarka — baza klubu niedostępna z tego miejsca',hs:['rozegranych partii szachów','partii warcabów','ułożonych pasjansów','rozwiązanych sudoku'],again:'Jeszcze raz',viewB:'Zobacz planszę',menuB:'Menu',winT:'Zwycięstwo!',drawT:'Remis',
  credit:'Penclub · z tej samej rodziny co Penguess i Pengeo. Postęp i rekordy zapisują się w tej przeglądarce.',
  rk:['','A','2','3','4','5','6','7','8','9','10','W','D','K']},
 es:{sub:'· salón de juegos de invierno',tagHome:'Salón de juegos · tome asiento',
@@ -545,7 +565,7 @@ es:{sub:'· salón de juegos de invierno',tagHome:'Salón de juegos · tome asie
  must:'la captura es obligatoria',cont2:'sigue capturando con la misma pieza',crown:'¡Dama!',pcs:'piezas',noMv:'sin jugadas',
  time:'Tiempo',movesN:'Movimientos',fin:'Terminar automáticamente',solWin:'¡Solitario resuelto!',deal:'Repartir de nuevo',
  notes:'Notas',erase:'Borrar',hint:'Pista',mist:'Errores',sdWin:'¡Sudoku resuelto!',best:'Récord',bravo:'¡Bravo!',gen:'Preparando el tablero…',
- iosHint:'En iPhone: Compartir → «Añadir a pantalla de inicio» para jugar como una app.',chTitle:'Crónica del club · últimos 14 días',chGames:'partidas terminadas',today:'hoy',chEmpty:'Nadie ha jugado todavía — empieza la primera partida',chClub:'Todos los jugadores de Penclub · datos de Supabase',chLocal:'Solo este navegador — la base de datos del club no está disponible aquí',hs:['partidas de ajedrez','partidas de damas','solitarios resueltos','sudokus resueltos'],again:'Jugar otra vez',
+ iosHint:'En iPhone: Compartir → «Añadir a pantalla de inicio» para jugar como una app.',chTitle:'Crónica del club · últimos 14 días',chGames:'partidas terminadas',today:'hoy',chEmpty:'Nadie ha jugado todavía — empieza la primera partida',chClub:'Todos los jugadores de Penclub · datos de Supabase',chLocal:'Solo este navegador — la base de datos del club no está disponible aquí',hs:['partidas de ajedrez','partidas de damas','solitarios resueltos','sudokus resueltos'],again:'Jugar otra vez',viewB:'Ver tablero',menuB:'Menú',winT:'¡Victoria!',drawT:'Tablas',
  credit:'Penclub · de la misma familia que Penguess y Pengeo. El progreso y los récords se guardan en este navegador.',
  rk:['','A','2','3','4','5','6','7','8','9','10','J','Q','K']},
 en:{sub:'· winter games parlour',tagHome:'Games parlour · do take a seat',
@@ -556,7 +576,7 @@ en:{sub:'· winter games parlour',tagHome:'Games parlour · do take a seat',
  must:'capture is forced',cont2:'keep jumping with the same piece',crown:'Crowned!',pcs:'pieces',noMv:'no moves',
  time:'Time',movesN:'Moves',fin:'Finish automatically',solWin:'Solitaire solved!',deal:'New deal',
  notes:'Notes',erase:'Erase',hint:'Hint',mist:'Mistakes',sdWin:'Sudoku solved!',best:'Best',bravo:'Bravo!',gen:'Dealing a puzzle…',
- iosHint:'On iPhone: Share → “Add to Home Screen” to play it like an app.',chTitle:'Club chronicle · last 14 days',chGames:'finished games',today:'today',chEmpty:'No one has played yet — start the first game',chClub:'All Penclub players · data from Supabase',chLocal:'This browser only — the club database is not reachable from here',hs:['chess games played','checkers games','solitaires solved','sudokus solved'],again:'Play again',
+ iosHint:'On iPhone: Share → “Add to Home Screen” to play it like an app.',chTitle:'Club chronicle · last 14 days',chGames:'finished games',today:'today',chEmpty:'No one has played yet — start the first game',chClub:'All Penclub players · data from Supabase',chLocal:'This browser only — the club database is not reachable from here',hs:['chess games played','checkers games','solitaires solved','sudokus solved'],again:'Play again',viewB:'View board',menuB:'Menu',winT:'Victory!',drawT:'Draw',
  credit:'Penclub · from the same family as Penguess and Pengeo. Progress and records are kept in this browser.',
  rk:['','A','2','3','4','5','6','7','8','9','10','J','Q','K']}};
 const t=()=>T[lang];
@@ -767,9 +787,9 @@ function rSol(){const L=t(),cs=getComputedStyle(stage),W=stage.clientWidth-parse
  const el=Math.round(((G.tEnd||Date.now())-G.t0)/1000),stt=G.won?L.solWin:`${L.games.sol[0]} · ${L.lv[G.lv]}${G.dk==2?' · '+L.dk2.split(' · ')[0]:''}`;setTag(L.games.sol[0],`${L.time} ${fmt(el)} · ${L.movesN} ${G.moves}`);
  stage.innerHTML=meta(stt,G.won,`<span>${L.time} <b id="tm">${fmt(el)}</b></span><span>${L.movesN} <b>${G.moves}</b></span>${G.maxP?`<span>${L.pass} <b>${G.pass}/${G.maxP}</b></span>`:''}`)+
  `<div class="acts row3">${AB('un','undo',L.undo,'',!(G.hist.length&&!G.won))}${AB('nd','deal',L.deal)}${canFin?AB('af','fin',L.fin,'pri'):''}</div>
- <div class="solw"><div id="sol" style="--cw:${cw}px;--ch:${ch}px;height:${y0+maxH+pad}px">${h}</div>${G.won?`<div class="won"><div><b>${L.solWin}</b><span>${L.time} ${fmt(el)} · ${L.movesN} ${G.moves}</span><button type="button" id="ag">${L.deal}</button></div></div>`:''}</div>`;
+ <div class="solw"><div id="sol" style="--cw:${cw}px;--ch:${ch}px;height:${y0+maxH+pad}px">${h}</div></div>`;
  {const tp=Math.round($('#sol').getBoundingClientRect().top+scrollY);if(Math.abs(tp-(G.solTop||200))>6){G.solTop=tp;return rSol()}}
- $('#stock').onclick=drawStock;$('#un').onclick=undo;$('#nd').onclick=()=>{clearInterval(G.af);solNew();render()};if($('#af'))$('#af').onclick=autoFin;if($('#ag'))$('#ag').onclick=()=>{solNew();render()};
+ $('#stock').onclick=drawStock;$('#un').onclick=undo;$('#nd').onclick=()=>{clearInterval(G.af);solNew();render()};if($('#af'))$('#af').onclick=autoFin;
  $('#sol').onpointerdown=solDown}
 function solDown(e){const el=e.target.closest('[data-src]');if(!el||G.won||e.button>0)return;e.preventDefault();const s=ps(el.dataset.src);
  const els=s.p=='t'?[...el.parentElement.querySelectorAll('.cd[data-k]')].filter(x=>+x.dataset.k>=s.k):[el];const x0=e.clientX,y0=e.clientY;let dg=false;
@@ -823,7 +843,7 @@ function startSd(){stage.innerHTML=`<p class="stt">${t().gen}</p>`;setTimeout(()
 
 /* ---------- shared ---------- */
 function meta(stt,win,extra){return `<div class="meta"><span class="stt${win?' win':''}">${stt}</span><span class="mtr">${extra}<button type="button" class="quit" id="qt">${t().menu}</button></span></div>`}
-function done(){if(G.counted)return;G.counted=1;buzz([30,60,30]);const k={chess:'n_chess',checkers:'n_ck',sol:'n_sol',sudoku:'n_sd'}[G.g];st.set(k,st.get(k,0)+1);try{logGame(gameRow())}catch(e){}}
+function done(){if(G.counted)return;G.counted=1;const gw=G;setTimeout(()=>{if(G===gw)showWin()},700);buzz([30,60,30]);const k={chess:'n_chess',checkers:'n_ck',sol:'n_sol',sudoku:'n_sd'}[G.g];st.set(k,st.get(k,0)+1);try{logGame(gameRow())}catch(e){}}
 /* ---------- club chronicle: Supabase log + chart ---------- */
 const SB={url:'https://aouxsvcacnwhxeheupgq.supabase.co/rest/v1/penclub_games',key:'sb_publishable_uQ6VH1KIJvw782z6etqzwg_J5SRGx0m'};
 const CC={chess:'#d9c08a',checkers:'#6f9a72',sol:'#7fb2dc',sudoku:'#eef3f6'};
@@ -863,7 +883,7 @@ function render(){if(!G)return home();({chess:rChess,checkers:rCk,sol:rSol,sudok
 function play(cont){document.body.classList.add('play');document.body.dataset.g=game;scrollTo(0,0);setProp(game);
  if(cont&&SV[game]){G=SV[game];delete SV[game];if(G.pausedAt){const d=Date.now()-G.pausedAt;if(G.t0)G.t0+=d;if(G.ts)G.ts+=d;G.pausedAt=0}return render()}
  if(game=='chess')chNew();else if(game=='checkers')ckNew();else if(game=='sol')solNew();else return startSd();render()}
-function home(){if(G){if(!G.over&&!G.won){G.pausedAt=Date.now();SV[G.g]=G}else delete SV[G.g]}G=null;document.body.classList.remove('play');setProp(game);const L=t();setTag('Penclub',L.tagHome);
+function home(){if($('#win'))$('#win').hidden=true;if(G){if(!G.over&&!G.won){G.pausedAt=Date.now();SV[G.g]=G}else delete SV[G.g]}G=null;document.body.classList.remove('play');setProp(game);const L=t();setTag('Penclub',L.tagHome);
  const n=[st.get('n_chess',0),st.get('n_ck',0),st.get('n_sol',0),st.get('n_sd',0)];
  let opt='';if(game=='checkers')opt=`<p class="ask">${L.twoP}</p>`;if(game=='chess'){const ck=st.get('clk','none');opt=`<div><p class="lbl">${L.clkL}</p><div class="chips">${['none','m30','3','5','10'].map(k=>`<button type="button" class="chip${k==ck?' on':''}" data-c="${k}">${L.clk[k]}</button>`).join('')}</div></div><p class="ask">${L.twoP}</p>`}
  if(game=='sudoku')opt=`<div><p class="lbl">${L.lvlL}</p><div class="chips">${Object.keys(GIV).map(k=>{const b=st.get('sdbest_'+k,0);return `<button type="button" class="chip${k==lvl?' on':''}" data-l="${k}">${L.lv[k]}${b?` <span style="opacity:.6">· ${fmt(b)}</span>`:''}</button>`}).join('')}</div><p class="ask" style="margin-top:8px">${L.sdD[lvl]}</p></div>`;
@@ -893,6 +913,29 @@ document.addEventListener('keydown',e=>{if(!G||e.target.tagName=='INPUT')return;
 addEventListener('resize',()=>{clearTimeout(rSol.t);rSol.t=setTimeout(()=>{if(G&&G.g=='sol')render()},120)});
 let lastW=0;new ResizeObserver(()=>{const w=stage.clientWidth;if(w!=lastW){lastW=w;if(G&&G.g=='sol')render()}}).observe(stage);
 window.PC={pseudo,apply,legal,attacked,solveG,sdGen};
+
+/* ---------- victory screen ---------- */
+function winInfo(){const L=t(),g=G.g;let draw=false,title=L.winT,sub='',stats=[];
+ if(g=='chess'){draw=!G.over.w;sub=chStatus();stats=[[L.moves,G.log.length],[L.time,fmt((G.used.w+G.used.b)/1000)]]}
+ if(g=='checkers'){draw=!G.over.w;sub=draw?L.agreed:`${cname(G.over.w)} ${L.win}`;stats=[[L.movesN,G.hist.length]]}
+ if(g=='sol'){sub=L.solWin;stats=[[L.time,fmt((G.tEnd-G.t0)/1000)],[L.movesN,G.moves],[L.lvlL,L.lv[G.lv]]]}
+ if(g=='sudoku'){const sec=Math.round((G.tEnd-G.t0)/1000),b=st.get('sdbest_'+G.lvl,0);sub=L.sdWin;stats=[[L.time,fmt(sec)],[L.mist,G.mist],[L.lvlL,L.lv[G.lvl]]];if(b&&b>=sec)stats.push([L.best,'★ '+fmt(b)])}
+ if(draw)title=L.drawT;return{title,sub,stats,draw}}
+function showWin(){if(!G)return;const L=t(),w=winInfo(),box=$('#win');
+ $('#winb').innerHTML=`<div class="wpg" aria-hidden="true"><svg viewBox="0 0 100 100">${$('.logo').innerHTML}</svg></div><h2 id="winh">${w.title}</h2><p class="wsub">${w.sub}</p>
+ <div class="wst">${w.stats.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+ <div class="wbt"><button type="button" class="wa" id="wAgain">${AB0('newg')}${L.again}</button><button type="button" id="wMenu">${L.menuB}</button></div><button type="button" class="wv" id="wView">${L.viewB}</button>`;
+ box.hidden=false;box.classList.remove('in');void box.offsetWidth;box.classList.add('in');$('#wAgain').focus({preventScroll:true});
+ $('#wAgain').onclick=()=>{hideWin();again()};$('#wMenu').onclick=()=>{hideWin();home()};$('#wView').onclick=hideWin;confetti(w.draw?60:170)}
+const AB0=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+function hideWin(){$('#win').hidden=true;cancelAnimationFrame(confetti.raf)}
+function again(){const g=G&&G.g;if(!g)return home();if(g=='chess')chNew();else if(g=='checkers')ckNew();else if(g=='sol'){clearInterval(G.af);solNew()}else return startSd();render()}
+function confetti(n){const cv=$('#cfx'),cx=cv.getContext('2d');cancelAnimationFrame(confetti.raf);if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches){cx.clearRect(0,0,cv.width,cv.height);return}
+ const W=cv.width=innerWidth,H=cv.height=innerHeight,C=['#cfe3f5','#7fb2dc','#d9c08a','#ffffff','#e8d7b5','#9fd3ff'],P=[...Array(n)].map((_,i)=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.42,vx:(Math.random()-.5)*14,vy:-6-Math.random()*13,r:4+Math.random()*6,a:Math.random()*6,va:(Math.random()-.5)*.3,c:C[i%C.length],k:i%3}));
+ const t0=performance.now();const step=now=>{const e=now-t0;cx.clearRect(0,0,W,H);for(const p of P){p.vy+=.28;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.globalAlpha=Math.max(0,1-e/4200);cx.fillStyle=p.c;cx.strokeStyle=p.c;
+  if(p.k==0)cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);else if(p.k==1){cx.beginPath();cx.arc(0,0,p.r/2.4,0,7);cx.fill()}else{cx.lineWidth=1.4;cx.beginPath();for(let j=0;j<3;j++){cx.rotate(Math.PI/3);cx.moveTo(-p.r/1.4,0);cx.lineTo(p.r/1.4,0)}cx.stroke()}cx.restore()}
+  if(e<4300)confetti.raf=requestAnimationFrame(step);else cx.clearRect(0,0,W,H)};confetti.raf=requestAnimationFrame(step)}
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('#win').hidden)hideWin()});
 /* snow */
 (()=>{const mk=(el,n,big)=>{let h='';for(let k=0;k<n;k++){const z=(big?2:1.5)+Math.random()*(big?3:2.5);h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${z}px;height:${z}px;--dx:${(Math.random()*40-20).toFixed(0)}px;animation-duration:${(big?7:5)+Math.random()*(big?9:5)}s;animation-delay:${(-Math.random()*14).toFixed(1)}s"></i>`}el.innerHTML=h};
  const rm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;if(!rm){mk($('#snowS'),45,0);mk($('#snowP'),innerWidth<600?16:50,1)}})();
